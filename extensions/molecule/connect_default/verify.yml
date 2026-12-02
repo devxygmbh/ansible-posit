@@ -37,3 +37,27 @@
         that:
           - connect_binary.stat.exists
         fail_msg: 'Connect binary /opt/rstudio-connect/bin/connect does not exist'
+
+    - name: Read logrotate configuration
+      ansible.builtin.slurp:
+        src: /etc/logrotate.d/rstudio-connect
+      register: logrotate_config
+
+    - name: Assert audit and content logs are rotated
+      ansible.builtin.assert:
+        that:
+          - "'rstudio-connect.audit.log' in (logrotate_config.content | b64decode)"
+          - "'rstudio-connect.content.log' in (logrotate_config.content | b64decode)"
+        fail_msg: 'logrotate configuration does not cover the audit and content logs'
+
+    - name: Read Connect configuration
+      ansible.builtin.slurp:
+        src: /etc/rstudio-connect/rstudio-connect.gcfg
+      register: connect_config
+
+    - name: Assert audit and content logs are enabled
+      ansible.builtin.assert:
+        that:
+          - "'AuditLog = /var/log/rstudio/rstudio-connect/rstudio-connect.audit.log' in (connect_config.content | b64decode)"
+          - "'ContentLog = /var/log/rstudio/rstudio-connect/rstudio-connect.content.log' in (connect_config.content | b64decode)"
+        fail_msg: 'Audit or content log is not enabled in rstudio-connect.gcfg'
