@@ -160,6 +160,21 @@
   no_log: '{{ workbench_audit_database_password is defined and workbench_audit_database_password | length > 0 }}'
   notify: Restart rstudio-server service
 
+- name: '[Config] Install logrotate'
+  when: workbench_logrotate_enabled | bool
+  ansible.builtin.package:
+    name: logrotate
+    state: present
+
+- name: '[Config] Deploy logrotate configuration for the HTTP access and error logs'
+  when: workbench_logrotate_enabled | bool
+  ansible.builtin.template:
+    src: logrotate.j2
+    dest: /etc/logrotate.d/rstudio-server
+    owner: root
+    group: root
+    mode: '0644'
+
 - name: '[Config] Apply local launcher resource profiles'
   when: workbench_launcher_local_resources | length > 0
   ansible.builtin.template:

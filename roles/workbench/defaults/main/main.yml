@@ -46,8 +46,8 @@ workbench_server_server_user: rstudio-server
 # @var workbench_server_server_data_dir:description: Server data directory
 workbench_server_server_data_dir: /var/run/rstudio-server
 # @var workbench_server_server_access_log:type: integer
-# @var workbench_server_server_access_log:description: Server access log
-workbench_server_server_access_log: 0
+# @var workbench_server_server_access_log:description: Write HTTP access logs to /var/log/rstudio/rstudio-server (1 enables, 0 disables)
+workbench_server_server_access_log: 1
 # @var workbench_server_server_license_type:type: string
 # @var workbench_server_server_license_type:description: Server license type
 workbench_server_server_license_type: local
@@ -279,11 +279,26 @@ workbench_server_monitor_rstudio_session_metrics: 1
 # @var workbench_server_monitor_audit_data_path:description: Monitor audit data path
 workbench_server_monitor_audit_data_path: /var/lib/rstudio-server/audit
 # @var workbench_server_monitor_audit_r_console:type: string
-# @var workbench_server_monitor_audit_r_console:description: Monitor audit R console
-workbench_server_monitor_audit_r_console: none
+# @var workbench_server_monitor_audit_r_console:description: Console auditing mode (none, input or all). input records the commands users type in R and Positron consoles.
+workbench_server_monitor_audit_r_console: input
 # @var workbench_server_monitor_audit_r_console_format:type: string
 # @var workbench_server_monitor_audit_r_console_format:description: Audit R console format (csv or json)
 workbench_server_monitor_audit_r_console_format: csv
+# @var workbench_server_monitor_audit_r_console_user_limit_mb:type: integer
+# @var workbench_server_monitor_audit_r_console_user_limit_mb:description: Maximum size of a user's console audit file in MB before it is rolled over (0 for no limit)
+workbench_server_monitor_audit_r_console_user_limit_mb: 50
+# @var workbench_server_monitor_audit_r_console_user_limit_months:type: integer
+# @var workbench_server_monitor_audit_r_console_user_limit_months:description: Months of console audit data to keep per user. Files roll over only when this is set (0 disables rollover and deletion).
+workbench_server_monitor_audit_r_console_user_limit_months: 6
+# @var workbench_server_monitor_audit_r_sessions:type: integer
+# @var workbench_server_monitor_audit_r_sessions:description: Record login, logout and session events in audit-data-path/r-sessions (1 enables, 0 disables)
+workbench_server_monitor_audit_r_sessions: 1
+# @var workbench_server_monitor_audit_r_sessions_limit_mb:type: integer
+# @var workbench_server_monitor_audit_r_sessions_limit_mb:description: Maximum size of the session event log in MB (0 for no limit)
+workbench_server_monitor_audit_r_sessions_limit_mb: 1024
+# @var workbench_server_monitor_audit_r_sessions_limit_months:type: integer
+# @var workbench_server_monitor_audit_r_sessions_limit_months:description: Months of session event data to keep. Posit recommends keeping the default of 13 with named user licenses.
+workbench_server_monitor_audit_r_sessions_limit_months: 13
 # @var workbench_server_monitor_shared_storage_path:type: string
 # @var workbench_server_monitor_shared_storage_path:description: Monitor shared storage path
 workbench_server_monitor_shared_storage_path: /var/lib/rstudio-server/shared-storage
@@ -546,14 +561,27 @@ workbench_logging_max_size_mb: 5
 # @var workbench_logging_rotate_days:description: Logging rotate days
 workbench_logging_rotate_days: 1
 # @var workbench_logging_max_rotations:type: integer
-# @var workbench_logging_max_rotations:description: Logging max rotations
-workbench_logging_max_rotations: 100
+# @var workbench_logging_max_rotations:description: Maximum number of rotated files per log (0 for no limit, so delete-days alone bounds retention)
+workbench_logging_max_rotations: 0
 # @var workbench_logging_delete_days:type: integer
-# @var workbench_logging_delete_days:description: Logging delete days
-workbench_logging_delete_days: 30
+# @var workbench_logging_delete_days:description: Days before a rotated log file is deleted (0 disables deletion)
+workbench_logging_delete_days: 180
 # @var workbench_logging_warn_syslog:type: integer
 # @var workbench_logging_warn_syslog:description: Logging warn syslog
 workbench_logging_warn_syslog: 1
+
+### HTTP log rotation (logrotate)
+# Workbench's built-in nginx writes rserver-http-access.log and rserver-http-error.log directly, so logging.conf does not rotate them.
+
+# @var workbench_logrotate_enabled:type: boolean
+# @var workbench_logrotate_enabled:description: Install logrotate and manage /etc/logrotate.d/rstudio-server for the HTTP access and error logs
+workbench_logrotate_enabled: true
+# @var workbench_logrotate_http_log_frequency:type: string
+# @var workbench_logrotate_http_log_frequency:description: Rotation interval of the HTTP access and error logs (daily, weekly, monthly)
+workbench_logrotate_http_log_frequency: daily
+# @var workbench_logrotate_http_log_rotate:type: integer
+# @var workbench_logrotate_http_log_rotate:description: Number of rotated HTTP access and error log files to keep
+workbench_logrotate_http_log_rotate: 180
 
 ### Jupyter (jupyter.conf)
 # https://docs.posit.co/ide/server-pro/jupyter_sessions/configuration.html
