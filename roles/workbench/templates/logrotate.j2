@@ -1,0 +1,13 @@
+# {{ ansible_managed }}
+/var/log/rstudio/rstudio-server/rserver-http-access.log
+/var/log/rstudio/rstudio-server/rserver-http-error.log {
+  {{ workbench_logrotate_http_log_frequency }}
+  rotate {{ workbench_logrotate_http_log_rotate }}
+  su root {{ workbench_server_server_user }}
+  missingok
+  nodateext
+  notifempty
+  compress
+  delaycompress
+  copytruncate
+}

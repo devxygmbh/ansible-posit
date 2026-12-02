@@ -61,3 +61,29 @@
           launcher.local.profiles.conf references {{ referenced_ids | join(', ') }}
           but launcher.local.resources.conf defines {{ defined_ids | join(', ') }}
         success_msg: 'launcher.local.profiles.conf references only defined resource profiles'
+
+    - name: Read rserver.conf
+      ansible.builtin.slurp:
+        src: /etc/rstudio/rserver.conf
+      register: rserver_conf
+
+    - name: Assert access log and auditing are enabled
+      ansible.builtin.assert:
+        that:
+          - "'server-access-log=1' in (rserver_conf.content | b64decode)"
+          - "'audit-r-console=input' in (rserver_conf.content | b64decode)"
+          - "'audit-r-console-user-limit-months=6' in (rserver_conf.content | b64decode)"
+          - "'audit-r-sessions=1' in (rserver_conf.content | b64decode)"
+        fail_msg: 'Access log or auditing is not enabled in rserver.conf'
+
+    - name: Read logrotate configuration
+      ansible.builtin.slurp:
+        src: /etc/logrotate.d/rstudio-server
+      register: workbench_logrotate_config
+
+    - name: Assert HTTP logs are rotated
+      ansible.builtin.assert:
+        that:
+          - "'rserver-http-access.log' in (workbench_logrotate_config.content | b64decode)"
+          - "'su root rstudio-server' in (workbench_logrotate_config.content | b64decode)"
+        fail_msg: 'logrotate configuration does not cover the HTTP access log'
