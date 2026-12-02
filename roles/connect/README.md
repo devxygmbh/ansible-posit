@@ -124,7 +124,6 @@ Installs Posit Connect <https://posit.co/>
   - [connect_logrotate_audit_log_frequency](#connect_logrotate_audit_log_frequency)
   - [connect_logrotate_audit_log_rotate](#connect_logrotate_audit_log_rotate)
   - [connect_logrotate_content_log_frequency](#connect_logrotate_content_log_frequency)
-  - [connect_logrotate_content_log_maxsize](#connect_logrotate_content_log_maxsize)
   - [connect_logrotate_content_log_rotate](#connect_logrotate_content_log_rotate)
   - [connect_logrotate_enabled](#connect_logrotate_enabled)
   - [connect_logrotate_service_log_frequency](#connect_logrotate_service_log_frequency)
@@ -952,12 +951,6 @@ Number of rotated audit log files to keep
 ### connect_logrotate_content_log_frequency
 
 Rotation interval of the content log (daily, weekly, monthly)
-
-**_Type:_** string<br />
-
-### connect_logrotate_content_log_maxsize
-
-Rotate the content log early once it exceeds this size at a logrotate run. Empty disables the size limit.
 
 **_Type:_** string<br />
 

@@ -26,23 +26,22 @@ Highlights
 The role writes the audit log and the content log to files by default, in addition to the service and access logs.
 It installs `logrotate` and manages `/etc/logrotate.d/rstudio-connect`, replacing the file the Connect package ships.
 Each log set to an absolute file path gets its own rotation entry, so moving a log through the `connect_logging_*` variables keeps it rotated.
+Rotation runs with the system's daily logrotate timer, copies and truncates each log, and names rotated files `.1`, `.2.gz` and so on, also on distributions that default to date-based names.
 Set `connect_logrotate_enabled: false` to leave rotation to the package or to your own configuration.
 A Connect package upgrade may overwrite the file, and the next role run restores it.
 
 ### Log files
 
-| Log                  | Location (role default)                                        | Content                                                   | Retention (role default)                                          | Controlled by                                                    |
-| -------------------- | -------------------------------------------------------------- | --------------------------------------------------------- | ----------------------------------------------------------------- | ---------------------------------------------------------------- |
-| Service log          | `/var/log/rstudio/rstudio-connect/rstudio-connect.log`         | Server events, warnings and errors                        | Rotated daily, 180 files kept (6 months), compressed              | `connect_logging_service_log`, `connect_logrotate_service_log_*` |
-| Access log           | `/var/log/rstudio/rstudio-connect/rstudio-connect.access.log`  | HTTP requests: client IP, user, timestamp, path, status   | Rotated daily, 180 files kept (6 months), compressed              | `connect_logging_access_log`, `connect_logrotate_access_log_*`   |
-| Audit log            | `/var/log/rstudio/rstudio-connect/rstudio-connect.audit.log`   | Audit events in JSON: actor, action, target, timestamp    | Rotated monthly, 12 files kept (12 months), compressed            | `connect_logging_audit_log`, `connect_logrotate_audit_log_*`     |
-| Content log          | `/var/log/rstudio/rstudio-connect/rstudio-connect.content.log` | stdout and stderr of content processes                    | Rotated daily or at 500 MB, 180 files kept (6 months), compressed | `connect_logging_content_log`, `connect_logrotate_content_log_*` |
-| Job and process logs | `/var/lib/rstudio-connect/jobs/`                               | stdout and stderr of every content process, render, build | 30 days, or the newest 1000 jobs per content item                 | Connect defaults `Jobs.OldestCompleted`, `Jobs.MaxCompleted`     |
+| Log                  | Location (role default)                                        | Content                                                   | Retention (role default)                               | Controlled by                                                    |
+| -------------------- | -------------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------ | ---------------------------------------------------------------- |
+| Service log          | `/var/log/rstudio/rstudio-connect/rstudio-connect.log`         | Server events, warnings and errors                        | Rotated daily, 180 files kept (6 months), compressed   | `connect_logging_service_log`, `connect_logrotate_service_log_*` |
+| Access log           | `/var/log/rstudio/rstudio-connect/rstudio-connect.access.log`  | HTTP requests: client IP, user, timestamp, path, status   | Rotated daily, 180 files kept (6 months), compressed   | `connect_logging_access_log`, `connect_logrotate_access_log_*`   |
+| Audit log            | `/var/log/rstudio/rstudio-connect/rstudio-connect.audit.log`   | Audit events in JSON: actor, action, target, timestamp    | Rotated monthly, 12 files kept (12 months), compressed | `connect_logging_audit_log`, `connect_logrotate_audit_log_*`     |
+| Content log          | `/var/log/rstudio/rstudio-connect/rstudio-connect.content.log` | stdout and stderr of content processes                    | Rotated daily, 180 files kept (6 months), compressed   | `connect_logging_content_log`, `connect_logrotate_content_log_*` |
+| Job and process logs | `/var/lib/rstudio-connect/jobs/`                               | stdout and stderr of every content process, render, build | 30 days, or the newest 1000 jobs per content item      | Connect defaults `Jobs.OldestCompleted`, `Jobs.MaxCompleted`     |
 
 The content log needs Connect 2026.03.0 or later; set `connect_logging_content_log: ''` for older versions.
 Content output can include whatever an application prints, including personal data, so review the content log retention against your data protection requirements.
-The 500 MB limit takes effect at the next logrotate run, which is daily on most systems.
-A rotation triggered by the size limit counts toward the 180 kept files, so a content log that often exceeds 500 MB covers less than 6 months.
 
 ### Data in the Connect database
 

@@ -60,6 +60,3 @@ connect_logrotate_content_log_frequency: daily
 # @var connect_logrotate_content_log_rotate:type: integer
 # @var connect_logrotate_content_log_rotate:description: Number of rotated content log files to keep
 connect_logrotate_content_log_rotate: 180
-# @var connect_logrotate_content_log_maxsize:type: string
-# @var connect_logrotate_content_log_maxsize:description: Rotate the content log early once it exceeds this size at a logrotate run. Empty disables the size limit.
-connect_logrotate_content_log_maxsize: 500M

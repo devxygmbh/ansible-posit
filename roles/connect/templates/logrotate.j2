@@ -1,18 +1,16 @@
 # {{ ansible_managed }}
 {% set _logs = [
-  (connect_logging_service_log, connect_logrotate_service_log_frequency, connect_logrotate_service_log_rotate, ''),
-  (connect_logging_access_log, connect_logrotate_access_log_frequency, connect_logrotate_access_log_rotate, ''),
-  (connect_logging_audit_log, connect_logrotate_audit_log_frequency, connect_logrotate_audit_log_rotate, ''),
-  (connect_logging_content_log, connect_logrotate_content_log_frequency, connect_logrotate_content_log_rotate, connect_logrotate_content_log_maxsize),
+  (connect_logging_service_log, connect_logrotate_service_log_frequency, connect_logrotate_service_log_rotate),
+  (connect_logging_access_log, connect_logrotate_access_log_frequency, connect_logrotate_access_log_rotate),
+  (connect_logging_audit_log, connect_logrotate_audit_log_frequency, connect_logrotate_audit_log_rotate),
+  (connect_logging_content_log, connect_logrotate_content_log_frequency, connect_logrotate_content_log_rotate),
 ] %}
-{% for path, frequency, rotate, maxsize in _logs if path is string and path.startswith('/') %}
+{% for path, frequency, rotate in _logs if path is string and path.startswith('/') %}
 {{ path }} {
   {{ frequency }}
   rotate {{ rotate }}
-{% if maxsize %}
-  maxsize {{ maxsize }}
-{% endif %}
   missingok
+  nodateext
   notifempty
   compress
   delaycompress
