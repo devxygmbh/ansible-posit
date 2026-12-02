@@ -119,6 +119,15 @@ Installs Posit Connect <https://posit.co/>
   - [connect_logging_service_log](#connect_logging_service_log)
   - [connect_logging_service_log_format](#connect_logging_service_log_format)
   - [connect_logging_service_log_level](#connect_logging_service_log_level)
+  - [connect_logrotate_access_log_frequency](#connect_logrotate_access_log_frequency)
+  - [connect_logrotate_access_log_rotate](#connect_logrotate_access_log_rotate)
+  - [connect_logrotate_audit_log_frequency](#connect_logrotate_audit_log_frequency)
+  - [connect_logrotate_audit_log_rotate](#connect_logrotate_audit_log_rotate)
+  - [connect_logrotate_content_log_frequency](#connect_logrotate_content_log_frequency)
+  - [connect_logrotate_content_log_rotate](#connect_logrotate_content_log_rotate)
+  - [connect_logrotate_enabled](#connect_logrotate_enabled)
+  - [connect_logrotate_service_log_frequency](#connect_logrotate_service_log_frequency)
+  - [connect_logrotate_service_log_rotate](#connect_logrotate_service_log_rotate)
   - [connect_metrics_data_path](#connect_metrics_data_path)
   - [connect_metrics_enabled](#connect_metrics_enabled)
   - [connect_metrics_graphite_client_id](#connect_metrics_graphite_client_id)
@@ -875,7 +884,7 @@ Access log format (COMMON, COMBINED, or JSON)
 
 ### connect_logging_audit_log
 
-Path to audit log file
+Path to audit log file. Empty disables the audit log file; audit entries are then stored in the database only.
 
 **_Type:_** string<br />
 
@@ -914,6 +923,60 @@ Service log format (TEXT or JSON)
 Service log level (DEBUG, INFO, WARNING, ERROR)
 
 **_Type:_** string<br />
+
+### connect_logrotate_access_log_frequency
+
+Rotation interval of the access log (daily, weekly, monthly)
+
+**_Type:_** string<br />
+
+### connect_logrotate_access_log_rotate
+
+Number of rotated access log files to keep
+
+**_Type:_** integer<br />
+
+### connect_logrotate_audit_log_frequency
+
+Rotation interval of the audit log (daily, weekly, monthly)
+
+**_Type:_** string<br />
+
+### connect_logrotate_audit_log_rotate
+
+Number of rotated audit log files to keep
+
+**_Type:_** integer<br />
+
+### connect_logrotate_content_log_frequency
+
+Rotation interval of the content log (daily, weekly, monthly)
+
+**_Type:_** string<br />
+
+### connect_logrotate_content_log_rotate
+
+Number of rotated content log files to keep
+
+**_Type:_** integer<br />
+
+### connect_logrotate_enabled
+
+Install logrotate and manage /etc/logrotate.d/rstudio-connect
+
+**_Type:_** boolean<br />
+
+### connect_logrotate_service_log_frequency
+
+Rotation interval of the service log (daily, weekly, monthly)
+
+**_Type:_** string<br />
+
+### connect_logrotate_service_log_rotate
+
+Number of rotated service log files to keep
+
+**_Type:_** integer<br />
 
 ### connect_metrics_data_path
 

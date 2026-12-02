@@ -17,14 +17,46 @@ connect_logging_access_log: /var/log/rstudio/rstudio-connect/rstudio-connect.acc
 # @var connect_logging_access_log_format:description: Access log format (COMMON, COMBINED, or JSON)
 connect_logging_access_log_format: COMMON
 # @var connect_logging_audit_log:type: string
-# @var connect_logging_audit_log:description: Path to audit log file
-connect_logging_audit_log: ''
+# @var connect_logging_audit_log:description: Path to audit log file. Empty disables the audit log file; audit entries are then stored in the database only.
+connect_logging_audit_log: /var/log/rstudio/rstudio-connect/rstudio-connect.audit.log
 # @var connect_logging_audit_log_format:type: string
 # @var connect_logging_audit_log_format:description: Audit log format (JSON)
 connect_logging_audit_log_format: JSON
 # @var connect_logging_content_log:type: string
 # @var connect_logging_content_log:description: Destination for content process stdout/stderr (SERVICE, STDOUT, STDERR, or a file path). Empty disables content logging. (Connect 2026.03.0+)
-connect_logging_content_log: ''
+connect_logging_content_log: /var/log/rstudio/rstudio-connect/rstudio-connect.content.log
 # @var connect_logging_content_log_format:type: string
 # @var connect_logging_content_log_format:description: Content log format (TEXT or JSON)
 connect_logging_content_log_format: TEXT
+
+## Log rotation
+# The role manages /etc/logrotate.d/rstudio-connect and replaces the file the Connect package ships.
+# Only logs configured as an absolute file path get an entry, so SERVICE, STDOUT or STDERR destinations are skipped.
+
+# @var connect_logrotate_enabled:type: boolean
+# @var connect_logrotate_enabled:description: Install logrotate and manage /etc/logrotate.d/rstudio-connect
+connect_logrotate_enabled: true
+# @var connect_logrotate_service_log_frequency:type: string
+# @var connect_logrotate_service_log_frequency:description: Rotation interval of the service log (daily, weekly, monthly)
+connect_logrotate_service_log_frequency: daily
+# @var connect_logrotate_service_log_rotate:type: integer
+# @var connect_logrotate_service_log_rotate:description: Number of rotated service log files to keep
+connect_logrotate_service_log_rotate: 180
+# @var connect_logrotate_access_log_frequency:type: string
+# @var connect_logrotate_access_log_frequency:description: Rotation interval of the access log (daily, weekly, monthly)
+connect_logrotate_access_log_frequency: daily
+# @var connect_logrotate_access_log_rotate:type: integer
+# @var connect_logrotate_access_log_rotate:description: Number of rotated access log files to keep
+connect_logrotate_access_log_rotate: 180
+# @var connect_logrotate_audit_log_frequency:type: string
+# @var connect_logrotate_audit_log_frequency:description: Rotation interval of the audit log (daily, weekly, monthly)
+connect_logrotate_audit_log_frequency: monthly
+# @var connect_logrotate_audit_log_rotate:type: integer
+# @var connect_logrotate_audit_log_rotate:description: Number of rotated audit log files to keep
+connect_logrotate_audit_log_rotate: 12
+# @var connect_logrotate_content_log_frequency:type: string
+# @var connect_logrotate_content_log_frequency:description: Rotation interval of the content log (daily, weekly, monthly)
+connect_logrotate_content_log_frequency: daily
+# @var connect_logrotate_content_log_rotate:type: integer
+# @var connect_logrotate_content_log_rotate:description: Number of rotated content log files to keep
+connect_logrotate_content_log_rotate: 180

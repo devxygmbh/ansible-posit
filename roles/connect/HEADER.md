@@ -21,6 +21,47 @@ Highlights
 | Download miniconda                      | <https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh> | Optional dependency: `devxy.data_science_core.python` |
 | Download Python                         | <https://repo.anaconda.com>                                             | Optional dependency: `devxy.data_science_core.python` |
 
+## Logging and Data Retention
+
+The role writes the audit log and the content log to files by default, in addition to the service and access logs.
+It installs `logrotate` and manages `/etc/logrotate.d/rstudio-connect`, replacing the file the Connect package ships.
+Each log set to an absolute file path gets its own rotation entry, so moving a log through the `connect_logging_*` variables keeps it rotated.
+Rotation runs with the system's daily logrotate timer, copies and truncates each log, and names rotated files `.1`, `.2.gz` and so on, also on distributions that default to date-based names.
+Set `connect_logrotate_enabled: false` to leave rotation to the package or to your own configuration.
+A Connect package upgrade may overwrite the file, and the next role run restores it.
+
+### Log files
+
+| Log                  | Location (role default)                                        | Content                                                   | Retention (role default)                               | Controlled by                                                    |
+| -------------------- | -------------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------ | ---------------------------------------------------------------- |
+| Service log          | `/var/log/rstudio/rstudio-connect/rstudio-connect.log`         | Server events, warnings and errors                        | Rotated daily, 180 files kept (6 months), compressed   | `connect_logging_service_log`, `connect_logrotate_service_log_*` |
+| Access log           | `/var/log/rstudio/rstudio-connect/rstudio-connect.access.log`  | HTTP requests: client IP, user, timestamp, path, status   | Rotated daily, 180 files kept (6 months), compressed   | `connect_logging_access_log`, `connect_logrotate_access_log_*`   |
+| Audit log            | `/var/log/rstudio/rstudio-connect/rstudio-connect.audit.log`   | Audit events in JSON: actor, action, target, timestamp    | Rotated monthly, 12 files kept (12 months), compressed | `connect_logging_audit_log`, `connect_logrotate_audit_log_*`     |
+| Content log          | `/var/log/rstudio/rstudio-connect/rstudio-connect.content.log` | stdout and stderr of content processes                    | Rotated daily, 180 files kept (6 months), compressed   | `connect_logging_content_log`, `connect_logrotate_content_log_*` |
+| Job and process logs | `/var/lib/rstudio-connect/jobs/`                               | stdout and stderr of every content process, render, build | 30 days, or the newest 1000 jobs per content item      | Connect defaults `Jobs.OldestCompleted`, `Jobs.MaxCompleted`     |
+
+The content log needs Connect 2026.03.0 or later; set `connect_logging_content_log: ''` for older versions.
+Content output can include whatever an application prints, including personal data, so review the content log retention against your data protection requirements.
+
+### Data in the Connect database
+
+| Data                                  | Content                                                    | Retention                                   | Controlled by                                    |
+| ------------------------------------- | ---------------------------------------------------------- | ------------------------------------------- | ------------------------------------------------ |
+| Audit entries                         | User, group, content and settings changes, with actor      | Indefinitely, cannot be disabled            | Not configurable                                 |
+| Instrumentation (usage) data          | Content visits and Shiny sessions per user, with timestamp | Indefinitely, also after content is deleted | `connect_metrics_instrumentation_data_retention` |
+| SQLite backups (SQLite provider only) | Full copy of the database, taken every 24 h                | 3 backups                                   | Connect default `SQLite.BackupRetentionLimit`    |
+
+`connect_metrics_instrumentation_data_retention` (for example `730d`) deletes older usage data permanently.
+Connect applies it only when it runs schema migrations during an upgrade, not continuously.
+
+### Metrics and telemetry
+
+Legacy RRD resource metrics (deprecated since Connect 2026.03.0) are stored under `/var/lib/rstudio-connect/metrics` with no documented retention limit.
+With `connect_otel_enabled`, Connect also persists OpenTelemetry signals under `/var/log/rstudio/rstudio-connect/otelsignals`, rotated at 50 MB and kept for at most 30 days or 5 files.
+Data sent to an OTLP endpoint or scraped by Prometheus (`connect_metrics_prometheus_listen`) is retained according to that external system.
+
+Sources: [Logging](https://docs.posit.co/connect/admin/logging/), [Auditing](https://docs.posit.co/connect/admin/auditing/), [Operational metrics](https://docs.posit.co/connect/admin/operational-metrics/), [Configuration appendix](https://docs.posit.co/connect/admin/appendix/configuration/).
+
 ## Example Configuration
 
 ### Basic Installation with Password Authentication
