@@ -31,7 +31,6 @@ steps:
 
   - name: 'Test ${SCENARIO}'
     image: reg.devxy.io/docker.io/library/docker:29-dind
-    privileged: true
     environment:
       # force output of ANSI colors
       PY_COLORS: 1
