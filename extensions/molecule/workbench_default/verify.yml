@@ -62,6 +62,17 @@
           but launcher.local.resources.conf defines {{ defined_ids | join(', ') }}
         success_msg: 'launcher.local.profiles.conf references only defined resource profiles'
 
+    # The launcher does not strip quotes, so a quoted name shows up verbatim
+    # (with the quotes) in the session launcher's resource profile dropdown.
+    - name: Assert resource profile names are not quoted
+      ansible.builtin.assert:
+        that:
+          - >-
+            launcher_local_resources_conf.content | b64decode
+            | regex_findall('(?m)^name=".*"$') | length == 0
+        fail_msg: launcher.local.resources.conf contains quoted name= values
+        success_msg: 'launcher.local.resources.conf names are unquoted'
+
     - name: Read rserver.conf
       ansible.builtin.slurp:
         src: /etc/rstudio/rserver.conf
