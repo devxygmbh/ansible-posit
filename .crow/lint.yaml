@@ -13,7 +13,7 @@ steps:
     depends_on: []
 
   - name: prettier
-    image: cr.codefloe.com/docker.io/oven/bun:1.4-alpine
+    image: cr.codefloe.com/docker.io/oven/bun:1.5-alpine
     depends_on: []
     commands:
       - bunx prettier@latest --check .
